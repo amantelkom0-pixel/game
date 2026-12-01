@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab Maya — Game Edukasi Sains</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#071827,#102f43);color:#fff;min-height:100vh}
+button,select,input{font:inherit}
+.app{max-width:1100px;margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:#ffffff12;border:1px solid #ffffff18;border-radius:20px;backdrop-filter:blur(10px)}
+.logo{font-size:24px;font-weight:800}.logo span{color:#5ee7c5}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.pill{background:#ffffff12;padding:9px 13px;border-radius:999px}
+nav{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}
+nav button,.btn{border:0;border-radius:12px;padding:11px 16px;background:#ffffff12;color:#fff;cursor:pointer;font-weight:700}
+nav button.active,.btn.primary{background:#19b78d;color:#06241c}
+.screen{display:none}.screen.active{display:block}
+.hero{padding:32px 8px 20px}.hero h1{font-size:clamp(34px,6vw,60px);margin:0 0 10px}.hero p{color:#c6d7df;max-width:720px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:#ffffff0d;border:1px solid #ffffff14;border-radius:18px;padding:20px;box-shadow:0 12px 30px #0003}
+.card h3{margin-top:0}.muted{color:#a9c0ca}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.quiz-question{font-size:22px;font-weight:700;margin:10px 0 18px}
+.option{display:block;width:100%;text-align:left;margin:9px 0;padding:14px;border:1px solid #ffffff18;background:#ffffff0b;color:#fff;border-radius:12px;cursor:pointer}
+.option:hover{background:#ffffff18}.option.correct{background:#145c49;border-color:#36d7ad}.option.wrong{background:#6a2830;border-color:#ff7180}
+.progress{height:9px;background:#ffffff15;border-radius:9px;overflow:hidden}.progress i{display:block;height:100%;background:#5ee7c5;width:0}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.lab{grid-template-columns:1fr}}
+.lab-stage{min-height:400px;position:relative;overflow:hidden;background:linear-gradient(#102c40,#071722);border-radius:18px;border:1px solid #ffffff14}
+.table{position:absolute;left:7%;right:7%;bottom:15%;height:18px;background:#754b32;border-radius:8px}
+.beaker{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);width:145px;height:190px;border:5px solid #cde9efaa;border-top:0;border-radius:0 0 25px 25px;overflow:hidden;background:#ffffff08}
+.liquid{position:absolute;bottom:0;left:0;right:0;height:42%;background:#39b7e8aa;transition:.5s}
+.object{position:absolute;width:45px;height:45px;background:#f0b44b;border-radius:8px;left:50%;top:30px;transform:translateX(-50%);cursor:grab;transition:.5s}
+.bubble{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff8;animation:up 2s infinite}
+@keyframes up{from{bottom:15%}to{bottom:70%;opacity:0}}
+.control label{display:block;margin:14px 0 6px;color:#c6d7df}.control select,.control input{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff20;background:#0b2331;color:#fff}
+.result{padding:15px;background:#ffffff0b;border-radius:12px;margin-top:14px;min-height:54px}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#19b78d22;color:#6ff0cf}
+footer{text-align:center;color:#86a1ad;padding:28px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">🧪 Lab <span>Maya</span></div>
+  <div class="stats">
+    <div class="pill">⭐ Skor: <b id="score">0</b></div>
+    <div class="pill">🏆 Level: <b id="level">1</b></div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-screen="home">🏠 Beranda</button>
+  <button data-screen="quiz">🎮 Game Kuis</button>
+  <button data-screen="lab">🔬 Lab Maya</button>
+  <button data-screen="about">📚 Petunjuk</button>
+</nav>
+
+<section id="home" class="screen active">
+  <div class="hero">
+    <span class="badge">GAME EDUKASI + VIRTUAL LAB</span>
+    <h1>Jelajahi Sains<br>di Lab Maya</h1>
+    <p>Belajar sambil bermain! Jawab kuis untuk mengumpulkan skor, lalu lakukan eksperimen virtual untuk memahami konsep massa jenis.</p>
+    <div class="actions">
+      <button class="btn primary" onclick="show('quiz')">Mulai Game 🚀</button>
+      <button class="btn" onclick="show('lab')">Masuk Lab 🔬</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>🎯 Misi Kuis</h3><p class="muted">Jawab pertanyaan sains dan kumpulkan poin.</p></div>
+    <div class="card"><h3>🧪 Eksperimen</h3><p class="muted">Uji benda di dalam air dan amati perubahan volume.</p></div>
+    <div class="card"><h3>🏆 Naik Level</h3><p class="muted">Semakin banyak jawaban benar, semakin tinggi levelmu.</p></div>
+  </div>
+</section>
+
+<section id="quiz" class="screen">
+  <div class="card">
+    <h2>🎮 Game Kuis Sains</h2>
+    <div class="progress"><i id="bar"></i></div>
+    <p id="qnum" class="muted"></p>
+    <div id="question" class="quiz-question"></div>
+    <div id="options"></div>
+    <div id="feedback" class="result">Pilih jawabanmu.</div>
+    <div class="actions"><button class="btn" id="next" onclick="nextQuestion()" disabled>Soal Berikutnya ➜</button></div>
+  </div>
+</section>
+
+<section id="lab" class="screen">
+  <div class="lab">
+    <div class="lab-stage" id="stage">
+      <div class="beaker"><div class="liquid" id="liquid"></div><div class="object" id="object" title="Benda percobaan"></div></div>
+      <div class="table"></div>
+    </div>
+    <div class="card control">
+      <h2>🔬 Eksperimen Massa Jenis</h2>
+      <p class="muted">Atur massa dan volume benda, kemudian masukkan ke dalam air. Klik tombol eksperimen.</p>
+      <label>Massa benda (gram)</label>
+      <input id="mass" type="number" min="1" value="100">
+      <label>Volume benda (cm³)</label>
+      <input id="volume" type="number" min="1" value="50">
+      <label>Jenis benda</label>
+      <select id="material">
+        <option value="Kayu">Kayu</option>
+        <option value="Plastik">Plastik</option>
+        <option value="Batu">Batu</option>
+        <option value="Besi">Besi</option>
+      </select>
+      <div class="actions">
+        <button class="btn primary" onclick="experiment()">🧪 Jalankan Eksperimen</button>
+        <button class="btn" onclick="resetLab()">Reset</button>
+      </div>
+      <div id="labResult" class="result">Hasil eksperimen akan muncul di sini.</div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="screen">
+  <div class="grid">
+    <div class="card"><h2>📖 Cara Bermain</h2><p>1. Masuk ke Game Kuis.<br>2. Pilih jawaban yang menurutmu benar.<br>3. Jawaban benar mendapat +100 poin.<br>4. Setelah itu, coba eksperimen di Lab Maya.</p></div>
+    <div class="card"><h2>🧠 Rumus</h2><p>Massa jenis = massa ÷ volume.</p><p><b>ρ = m / V</b></p><p>Jika massa jenis benda lebih kecil dari air, benda cenderung mengapung. Jika lebih besar, benda cenderung tenggelam.</p></div>
+    <div class="card"><h2>💡 Catatan</h2><p>Ini adalah simulasi edukasi. Hasil eksperimen dibuat untuk membantu memahami konsep dasar sains.</p></div>
+  </div>
+</section>
+
+<footer>Lab Maya • Game Edukasi Sains • Satu file HTML, bisa dibuka langsung di browser.</footer>
+</div>
+
+<script>
+const questions=[
+ {q:"Satuan SI untuk massa adalah ...",o:["Liter","Kilogram","Meter","Sekon"],a:1,e:"Massa dalam SI dinyatakan dalam kilogram (kg)."},
+ {q:"Rumus massa jenis yang benar adalah ...",o:["ρ = V × m","ρ = m ÷ V","ρ = V ÷ m","ρ = m + V"],a:1,e:"Massa jenis dihitung dari massa dibagi volume."},
+ {q:"Jika sebuah benda memiliki massa jenis lebih kecil daripada air, benda cenderung ...",o:["Tenggelam","Menguap","Mengapung","Membeku"],a:2,e:"Benda dengan massa jenis lebih kecil dari air cenderung mengapung."},
+ {q:"Volume 100 cm³ dan massa 200 gram. Massa jenisnya adalah ...",o:["0,5 g/cm³","2 g/cm³","20 g/cm³","300 g/cm³"],a:1,e:"ρ = 200 ÷ 100 = 2 g/cm³."},
+ {q:"Alat yang digunakan untuk mengukur volume cairan secara lebih teliti adalah ...",o:["Gelas ukur","Penggaris","Neraca","Termometer"],a:0,e:"Gelas ukur digunakan untuk mengukur volume cairan."}
+];
+let qi=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+
+function show(id){
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));
+ if(id==='quiz') renderQuestion();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.screen));
+
+function renderQuestion(){
+ answered=false;$('next').disabled=true;
+ const x=questions[qi];
+ $('qnum').textContent=`Soal ${qi+1} dari ${questions.length}`;
+ $('bar').style.width=(qi/questions.length*100)+'%';
+ $('question').textContent=x.q;
+ $('options').innerHTML='';
+ $('feedback').textContent='Pilih jawabanmu.';
+ x.o.forEach((opt,i)=>{
+  const b=document.createElement('button');b.className='option';b.textContent=String.fromCharCode(65+i)+'. '+opt;
+  b.onclick=()=>answer(i,b);$('options').appendChild(b);
+ });
+}
+function answer(i,btn){
+ if(answered)return; answered=true;
+ const x=questions[qi];
+ document.querySelectorAll('.option').forEach((b,j)=>{if(j===x.a)b.classList.add('correct')});
+ if(i===x.a){score+=100;btn.classList.add('correct');$('feedback').innerHTML='✅ Benar! +100 poin.<br>'+x.e;}
+ else{btn.classList.add('wrong');$('feedback').innerHTML='❌ Belum tepat.<br>'+x.e;}
+ $('score').textContent=score;$('level').textContent=Math.max(1,Math.floor(score/200)+1);$('next').disabled=false;
+}
+function nextQuestion(){
+ if(qi<questions.length-1){qi++;renderQuestion();}
+ else{
+  $('bar').style.width='100%';
+  $('question').textContent='🎉 Misi Kuis Selesai!';
+  $('options').innerHTML='';
+  $('feedback').innerHTML=`Skor akhir: <b>${score}</b>. Sekarang waktunya mencoba Lab Maya!`;
+  $('next').disabled=true;
+ }
+}
+
+function experiment(){
+ const m=Number($('mass').value),v=Number($('volume').value);
+ if(!m||!v||m<=0||v<=0){$('labResult').textContent='Masukkan nilai massa dan volume yang valid.';return;}
+ const rho=m/v;
+ let state=rho<1?'mengapung':rho>1?'tenggelam':'melayang';
+ $('liquid').style.height=Math.min(72,38+v/5)+'%';
+ $('object').style.top=state==='mengapung'?'25px':state==='tenggelam'?'125px':'78px';
+ $('labResult').innerHTML=`<b>Hasil:</b><br>Massa jenis = ${m} ÷ ${v} = <b>${rho.toFixed(2)} g/cm³</b>.<br>Benda diperkirakan <b>${state}</b> di dalam air.`;
+ score+=50;$('score').textContent=score;$('level').textContent=Math.max(1,Math.floor(score/200)+1);
+}
+function resetLab(){
+ $('mass').value=100;$('volume').value=50;$('material').value='Kayu';
+ $('object').style.top='30px';$('liquid').style.height='42%';
+ $('labResult').textContent='Hasil eksperimen akan muncul di sini.';
+}
+renderQuestion();
+</script>
+</body>
+</html>
